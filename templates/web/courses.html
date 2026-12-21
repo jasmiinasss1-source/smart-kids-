@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Courses — SmartKids Hub{% endblock %}
+{% block content %}
+  <h1>Published Courses</h1>
+  <p class="muted">Loaded live from <code>/api/v1/courses/</code>.</p>
+  <div id="course-list" class="grid" style="margin-top: 1.5rem;"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (async function () {
+    const container = document.getElementById("course-list");
+    try {
+      const data = await window.SmartKidsAPI.request("/courses/");
+      const courses = data.results || data;
+      if (!courses.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "No published courses yet. Run seed_smartkids to add sample data.";
+        container.appendChild(empty);
+        return;
+      }
+      courses.forEach((course) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const meta = document.createElement("div");
+        meta.className = "muted";
+        meta.textContent = `${course.subject_name || "Course"} · Ages ${course.age_min}-${course.age_max} · ${course.difficulty}`;
+        const title = document.createElement("h3");
+        title.textContent = course.title;
+        const summary = document.createElement("p");
+        summary.className = "muted";
+        summary.textContent = course.summary;
+        const link = document.createElement("a");
+        link.className = "btn";
+        link.href = `/courses/${encodeURIComponent(course.slug)}/`;
+        link.textContent = "Open Course";
+        card.append(meta, title, summary, link);
+        container.appendChild(card);
+      });
+    } catch (error) {
+      container.textContent = error.message;
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Course Detail — SmartKids Hub{% endblock %}
+{% block content %}
+  <div id="course-detail" class="card" data-slug="{{ course_slug }}">
+    <p class="muted">Loading course details...</p>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (async function () {
+    const el = document.getElementById("course-detail");
+    const slug = el.dataset.slug;
+    try {
+      const course = await window.SmartKidsAPI.request(`/courses/${encodeURIComponent(slug)}/`);
+      el.innerHTML = "";
+      const meta = document.createElement("p");
+      meta.className = "muted";
+      meta.textContent = `${course.subject_name} · Ages ${course.age_min}-${course.age_max} · ${course.difficulty}`;
+      const h1 = document.createElement("h1");
+      h1.textContent = course.title;
+      const summary = document.createElement("p");
+      summary.textContent = course.summary;
+      const enrollBtn = document.createElement("button");
+      enrollBtn.className = "btn";
+      enrollBtn.textContent = "Enroll in Course";
+      const statusMsg = document.createElement("p");
+      enrollBtn.addEventListener("click", async () => {
+        try {
+          await window.SmartKidsAPI.request(`/courses/${encodeURIComponent(slug)}/enroll/`, { method: "POST" });
+          statusMsg.className = "success-text";
+          statusMsg.textContent = "Enrolled successfully.";
+        } catch (err) {
+          statusMsg.className = "error-text";
+          statusMsg.textContent = err.message;
+        }
+      });
+      const lessonHeader = document.createElement("h3");
+      lessonHeader.style.marginTop = "2rem";
+      lessonHeader.textContent = "Lessons";
+      const list = document.createElement("ol");
+      (course.lessons || []).forEach((lesson) => {
+        const li = document.createElement("li");
+        li.textContent = `${lesson.title} (${lesson.duration_minutes} min)`;
+        list.appendChild(li);
+      });
+      el.append(meta, h1, summary, enrollBtn, statusMsg, lessonHeader, list);
+    } catch (error) {
+      el.textContent = error.message;
+    }
+  })();
+</script>
+{% endblock %}

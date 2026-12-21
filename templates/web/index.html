@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}SmartKids Hub — Learning Platform{% endblock %}
+{% block content %}
+  <section style="max-width: 720px; margin-bottom: 2rem;">
+    <h1>Structured learning for curious kids, backed by real progress tracking.</h1>
+    <p class="muted">
+      Explore math, science, and logic courses with auto-graded quizzes, achievement badges,
+      and dedicated parent and teacher visibility powered by Django REST Framework.
+    </p>
+    <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+      <a href="{% url 'web-courses' %}" class="btn">Browse Courses</a>
+      <a href="{% url 'web-register' %}" class="btn btn-secondary">Create Account</a>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="card">
+      <h3>Role-Based Access</h3>
+      <p class="muted">Dedicated STUDENT, PARENT, TEACHER, and ADMIN permissions enforced server-side with JWT rotation.</p>
+    </div>
+    <div class="card">
+      <h3>Courses &amp; Lessons</h3>
+      <p class="muted">Organized by subject, age band, and difficulty level with ordered lessons and student enrollment tracking.</p>
+    </div>
+    <div class="card">
+      <h3>Auto-Graded Quizzes</h3>
+      <p class="muted">Answer keys remain hidden on public serializers while submissions grade atomically on the server.</p>
+    </div>
+  </section>
+{% endblock %}

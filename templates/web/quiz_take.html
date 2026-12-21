@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Quiz — SmartKids Hub{% endblock %}
+{% block content %}
+  <div id="quiz-root" class="card" data-quiz-id="{{ quiz_id }}">
+    <p class="muted">Loading quiz...</p>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (async function () {
+    const root = document.getElementById("quiz-root");
+    const quizId = root.dataset.quizId;
+    try {
+      const quiz = await window.SmartKidsAPI.request(`/quizzes/${encodeURIComponent(quizId)}/`);
+      root.innerHTML = "";
+      const title = document.createElement("h1");
+      title.textContent = quiz.title;
+      const desc = document.createElement("p");
+      desc.className = "muted";
+      desc.textContent = quiz.description;
+      const form = document.createElement("form");
+      (quiz.questions || []).forEach((q, idx) => {
+        const block = document.createElement("fieldset");
+        block.style.marginBottom = "1rem";
+        block.style.border = "1px solid #e2e8f0";
+        block.style.borderRadius = "6px";
+        const legend = document.createElement("legend");
+        legend.textContent = `${idx + 1}. ${q.prompt}`;
+        block.appendChild(legend);
+        (q.options || []).forEach((opt) => {
+          const label = document.createElement("label");
+          label.style.display = "block";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q_${q.id}`;
+          radio.value = String(opt.id);
+          radio.required = true;
+          label.append(radio, ` ${opt.text}`);
+          block.appendChild(label);
+        });
+        form.appendChild(block);
+      });
+      const submitBtn = document.createElement("button");
+      submitBtn.className = "btn";
+      submitBtn.type = "submit";
+      submitBtn.textContent = "Submit Answers";
+      const result = document.createElement("p");
+      form.append(submitBtn, result);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const answers = (quiz.questions || []).map((q) => {
+          const checked = form.querySelector(`input[name="q_${q.id}"]:checked`);
+          return { question_id: q.id, option_id: Number(checked.value) };
+        });
+        try {
+          const graded = await window.SmartKidsAPI.request(`/quizzes/${encodeURIComponent(quizId)}/submit/`, {
+            method: "POST",
+            body: JSON.stringify({ answers }),
+          });
+          result.className = graded.passed ? "success-text" : "error-text";
+          result.textContent = `Score: ${graded.score_percent}% (${graded.points_earned}/${graded.points_possible}) — ${graded.passed ? "Passed" : "Try again"}`;
+        } catch (err) {
+          result.className = "error-text";
+          result.textContent = err.message;
+        }
+      });
+      root.append(title, desc, form);
+    } catch (error) {
+      root.textContent = error.message;
+    }
+  })();
+</script>
+{% endblock %}

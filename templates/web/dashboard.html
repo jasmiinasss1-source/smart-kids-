@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SmartKids Hub{% endblock %}
+{% block content %}
+  <h1>Learning Dashboard</h1>
+  <p class="muted">Summary metrics fetched from <code>/api/v1/progress-summary/</code>.</p>
+  <div id="summary-grid" class="grid" style="margin-top: 1.5rem;"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (async function () {
+    const grid = document.getElementById("summary-grid");
+    try {
+      const s = await window.SmartKidsAPI.request("/progress-summary/");
+      const metrics = [
+        ["Enrolled Courses", s.enrolled_courses],
+        ["Lessons Completed", s.lessons_completed],
+        ["Time Spent (min)", s.time_spent_minutes],
+        ["Quiz Attempts", s.quiz_attempts],
+        ["Average Quiz Score", `${s.average_quiz_score}%`],
+        ["Badges Earned", s.badges_earned],
+        ["Total Points", s.total_points],
+      ];
+      metrics.forEach(([label, value]) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const k = document.createElement("div");
+        k.className = "muted";
+        k.textContent = label;
+        const v = document.createElement("div");
+        v.style.fontSize = "1.75rem";
+        v.style.fontWeight = "700";
+        v.textContent = String(value);
+        card.append(k, v);
+        grid.appendChild(card);
+      });
+    } catch (error) {
+      const msg = document.createElement("p");
+      msg.className = "error-text";
+      msg.textContent = `Please sign in to view your dashboard (${error.message}).`;
+      grid.appendChild(msg);
+    }
+  })();
+</script>
+{% endblock %}

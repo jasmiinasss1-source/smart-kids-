@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SmartKids Hub{% endblock %}
+{% block content %}
+  <div class="card" style="max-width: 440px; margin: 0 auto;">
+    <h2>Sign in to SmartKids Hub</h2>
+    <p class="muted">Use your email and password to receive JWT credentials.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password" />
+      </div>
+      <p id="login-error" class="error-text" role="alert"></p>
+      <button class="btn" type="submit" style="width: 100%;">Sign In</button>
+    </form>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("login-error");
+    err.textContent = "";
+    try {
+      const data = await window.SmartKidsAPI.request("/auth/login/", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+        }),
+      });
+      window.SmartKidsAPI.saveSession(data);
+      window.location.href = "{% url 'web-dashboard' %}";
+    } catch (error) {
+      err.textContent = error.message;
+    }
+  });
+</script>
+{% endblock %}

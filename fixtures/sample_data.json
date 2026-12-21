@@ -1,0 +1,44 @@
+[
+  {
+    "model": "courses.subject",
+    "pk": 1,
+    "fields": {
+      "name": "Math & Logic",
+      "slug": "math-logic",
+      "description": "Hands-on arithmetic, fractions, and pattern puzzles.",
+      "created_at": "2026-01-10T09:00:00Z"
+    }
+  },
+  {
+    "model": "courses.subject",
+    "pk": 2,
+    "fields": {
+      "name": "Young Science",
+      "slug": "young-science",
+      "description": "Plants, weather systems, solar system, and experiments.",
+      "created_at": "2026-01-10T09:05:00Z"
+    }
+  },
+  {
+    "model": "progress.achievementbadge",
+    "pk": 1,
+    "fields": {
+      "code": "first_lesson",
+      "title": "First Lesson Complete",
+      "description": "Finished your first SmartKids Hub lesson.",
+      "points_reward": 50,
+      "created_at": "2026-01-10T09:10:00Z"
+    }
+  },
+  {
+    "model": "progress.achievementbadge",
+    "pk": 2,
+    "fields": {
+      "code": "quiz_star",
+      "title": "Quiz Ace",
+      "description": "Scored 90% or higher on a quiz check-in.",
+      "points_reward": 100,
+      "created_at": "2026-01-10T09:15:00Z"
+    }
+  }
+]

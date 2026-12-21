@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}SmartKids Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav-inner">
+        <a class="brand" href="{% url 'web-home' %}">SmartKids Hub</a>
+        <nav class="nav-links">
+          <a href="{% url 'web-courses' %}">Courses</a>
+          <a href="{% url 'web-dashboard' %}">Dashboard</a>
+          <a href="/api/docs/">API Docs</a>
+          <a href="{% url 'web-login' %}" class="btn btn-secondary" id="nav-auth-link">Sign In</a>
+        </nav>
+      </div>
+    </header>
+    <main class="main">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+    <footer>
+      <div class="container">
+        SmartKids Hub · Role-based Django &amp; DRF Learning Platform
+      </div>
+    </footer>
+    <script src="{% static 'js/api.js' %}"></script>
+    <script>
+      (function () {
+        const user = window.SmartKidsAPI.getUser();
+        const link = document.getElementById("nav-auth-link");
+        if (user && link) {
+          link.textContent = "Sign Out";
+          link.href = "#";
+          link.addEventListener("click", async (e) => {
+            e.preventDefault();
+            window.SmartKidsAPI.clearSession();
+            window.location.href = "{% url 'web-home' %}";
+          });
+        }
+      })();
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
